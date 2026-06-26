@@ -1,0 +1,46 @@
+# ============================================================
+# Robot Platform — Pre-Commit Hooks
+# ============================================================
+
+repos:
+  # --- Generic checks ---
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+        args: [--allow-multiple]
+      - id: check-json
+      - id: check-toml
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: detect-private-key
+      - id: check-merge-conflict
+
+  # --- Python (vision module) ---
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.5.0
+    hooks:
+      - id: ruff
+        files: ^modules/vision/
+        args: [--fix]
+      - id: ruff-format
+        files: ^modules/vision/
+
+  # --- JavaScript/TypeScript (frontend module) ---
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: v4.0.0-alpha.8
+    hooks:
+      - id: prettier
+        files: ^modules/frontend/
+        types_or: [javascript, jsx, typescript, tsx, json, yaml, css, html]
+
+  # --- C++ (kinematics, navigation modules) ---
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v18.1.5
+    hooks:
+      - id: clang-format
+        files: ^modules/(kinematics|navigation)/
+        types_or: [c++, c]
+        args: [--style=Google, --fallback-style=none]

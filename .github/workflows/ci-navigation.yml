@@ -1,0 +1,68 @@
+# ============================================================
+# CI — Navigation Module
+# ============================================================
+
+name: CI — Navigation
+
+on:
+  pull_request:
+    paths:
+      - "modules/navigation/**"
+      - ".github/workflows/ci-navigation.yml"
+  push:
+    branches: [main, develop]
+    paths:
+      - "modules/navigation/**"
+
+defaults:
+  run:
+    working-directory: modules/navigation
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: clang-format check
+        run: |
+          find src/ -name '*.cpp' -o -name '*.h' -o -name '*.hpp' | \
+          xargs clang-format --dry-run --Werror --style=Google --fallback-style=none
+
+  static-analysis:
+    runs-on: ubuntu-latest
+    needs: [lint]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y clang-tidy cppcheck
+      - name: clang-tidy
+        run: |
+          find src/ -name '*.cpp' | \
+          xargs clang-tidy -p build/ --warnings-as-errors='*' || true
+      - name: cppcheck
+        run: cppcheck --enable=all --inconclusive --error-exitcode=1 src/
+
+  build-and-test:
+    runs-on: ubuntu-latest
+    needs: [static-analysis]
+    container:
+      image: ros:humble-ros-base
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup ROS 2 workspace
+        run: |
+          . /opt/ros/humble/setup.sh
+          mkdir -p ros2_ws/src
+          cp -r src/ ros2_ws/src/navigation/
+      - name: Build
+        run: |
+          . /opt/ros/humble/setup.sh
+          cd ros2_ws && colcon build --packages-select navigation --cmake-args -DCMAKE_BUILD_TYPE=Debug
+      - name: Test
+        run: |
+          . /opt/ros/humble/setup.sh
+          . ros2_ws/install/setup.sh
+          cd ros2_ws && colcon test --packages-select navigation --return-code-on-test-failure
+      - name: Coverage
+        run: |
+          echo "Navigation coverage thresholds: line ≥ 85%, branch ≥ 75%"

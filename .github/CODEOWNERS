@@ -1,0 +1,18 @@
+# ============================================================
+# Robot Platform — CODEOWNERS
+# ============================================================
+
+# Global
+* @zred863-wq
+
+# Modules
+modules/frontend/    @zred863-wq
+modules/vision/      @zred863-wq
+modules/kinematics/  @zred863-wq
+modules/navigation/  @zred863-wq
+
+# Shared
+shared/              @zred863-wq
+
+# CI/CD
+.github/             @zred863-wq

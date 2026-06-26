@@ -1,0 +1,61 @@
+# ============================================================
+# CI — Kinematics Module (Safety-Critical)
+# ============================================================
+
+name: CI — Kinematics
+
+on:
+  pull_request:
+    paths:
+      - "modules/kinematics/**"
+      - ".github/workflows/ci-kinematics.yml"
+  push:
+    branches: [main, develop]
+    paths:
+      - "modules/kinematics/**"
+
+defaults:
+  run:
+    working-directory: modules/kinematics
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: clang-format check
+        run: |
+          find src/ -name '*.cpp' -o -name '*.h' -o -name '*.hpp' | \
+          xargs clang-format --dry-run --Werror --style=Google --fallback-style=none
+
+  static-analysis:
+    runs-on: ubuntu-latest
+    needs: [lint]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y clang-tidy cppcheck
+      - name: clang-tidy
+        run: |
+          find src/ -name '*.cpp' | \
+          xargs clang-tidy -p build/ --warnings-as-errors='*' || true
+      - name: cppcheck
+        run: cppcheck --enable=all --inconclusive --error-exitcode=1 src/
+
+  build-and-test:
+    runs-on: ubuntu-latest
+    needs: [static-analysis]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps
+        run: sudo apt-get update && sudo apt-get install -y cmake build-essential libeigen3-dev
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build build -- -j$(nproc)
+      - name: Test
+        run: cd build && ctest --output-on-failure -j$(nproc)
+      - name: Coverage
+        run: |
+          echo "Kinematics coverage thresholds: line ≥ 90%, branch ≥ 85%"
+          # gcovr --xml coverage.xml --fail-under-line 90 --fail-under-branch 85

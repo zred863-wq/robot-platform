@@ -1,0 +1,57 @@
+# ============================================================
+# CI — Nightly Pipeline
+# ============================================================
+
+name: Nightly Pipeline
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run integration tests
+        run: echo "TODO - Cross-module integration tests"
+
+  simulation:
+    runs-on: ubuntu-latest
+    container:
+      image: ros:humble-ros-base
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run simulation tests
+        run: |
+          echo "TODO - Gazebo / Isaac Sim E2E simulation tests"
+          echo "Full task execution: perception -> planning -> control"
+
+  benchmarks:
+    runs-on: ubuntu-latest
+    needs: [integration, simulation]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Performance regression check
+        run: |
+          echo "TODO - Benchmark comparison vs baseline"
+          echo "Alert if performance regresses more than 10%"
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy vulnerability scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: 1
+      - name: Dependabot alerts
+        run: |
+          gh api repos/${{ github.repository }}/dependabot/alerts \
+            --jq '.[] | select(.security_advisory.severity=="critical" or .security_advisory.severity=="high") | .html_url'
+        env:
+          GH_TOKEN: ${{ github.token }}

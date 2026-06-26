@@ -1,0 +1,74 @@
+# ============================================================
+# Robot Platform — .gitignore
+# ============================================================
+
+# --- Dependencies ---
+node_modules/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# --- Package locks (keep pnpm-lock.yaml, uv.lock) ---
+# yarn.lock — if not using yarn
+
+# --- Python virtual environments ---
+.venv/
+venv/
+env/
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# --- Build artifacts ---
+*.o
+*.obj
+*.a
+*.so
+*.dll
+*.exe
+*.out
+/cmake-build-*/
+
+# --- ROS 2 ---
+install/
+log/
+ros2_ws/
+
+# --- Docker ---
+*.log
+
+# --- Model weights (managed via DVC / Git LFS) ---
+*.pth
+*.onnx
+*.engine
+*.bin
+*.safetensors
+*.ckpt
+*.h5
+
+# --- Environment secrets ---
+.env
+.env.local
+.env.*.local
+
+# --- Test artifacts ---
+.coverage
+coverage/
+htmlcov/
+.pytest_cache/
+*.gcno
+*.gcda
+
+# --- Misc ---
+*.tmp
+*.bak
+*.orig
